@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>eNor · Clássica vs Glass — Comparação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin:0; padding:0; height:100%; font-family:'DM Sans', sans-serif; background:#f4f5f5; }
+  * { box-sizing: border-box; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+</head>
+<body>
+
+<div id="root" style="width:100vw; height:100vh;"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Shared infra -->
+<script type="text/babel" src="compare-frames/ios-frame.jsx"></script>
+<script type="text/babel" src="compare-design-canvas.jsx"></script>
+<script type="text/babel" src="compare-components.jsx"></script>
+
+<!-- Versão clássica -->
+<script type="text/babel" src="welcome-signin/auth-atoms.jsx"></script>
+<script type="text/babel" src="welcome-signin/welcome-variations.jsx"></script>
+<script type="text/babel" src="welcome-signin/signin-variations.jsx"></script>
+<script type="text/babel" src="welcome-signin/signup-flow.jsx"></script>
+<script type="text/babel" src="welcome-signin/forgot-pwd-flow.jsx"></script>
+
+<!-- Versão Glass (todos com prefixo G) -->
+<script type="text/babel" src="glass-renamed/iridescent-fx.jsx"></script>
+<script type="text/babel" src="glass-renamed/auth-atoms.jsx"></script>
+<script type="text/babel" src="glass-renamed/welcome-variations.jsx"></script>
+<script type="text/babel" src="glass-renamed/signin-variations.jsx"></script>
+<script type="text/babel" src="glass-renamed/signup-flow.jsx"></script>
+<script type="text/babel" src="glass-renamed/forgot-pwd-flow.jsx"></script>
+
+<script type="text/babel">
+  const Frame = ({ children, dark }) => (
+    <IOSDevice width={372} height={780} dark={dark}>{children}</IOSDevice>
+  );
+
+  // Pares: cada linha tem [Classic, Glass] em light e dark.
+  // Usamos WelcomeV2 da clássica e GWelcomeV2 (light trail) da glass.
+  const PairRow = ({ id, label, ClassicCmp, GlassCmp }) => (
+    <DCSection id={id} title={label}>
+      <DCArtboard id={`${id}-cl`} label="Clássica · Light" width={372} height={780}>
+        <Frame dark={false}><ClassicCmp theme="light"/></Frame>
+      </DCArtboard>
+      <DCArtboard id={`${id}-gl`} label="Glass · Light" width={372} height={780}>
+        <Frame dark={false}><GlassCmp theme="light"/></Frame>
+      </DCArtboard>
+      <DCArtboard id={`${id}-cd`} label="Clássica · Dark" width={372} height={780}>
+        <Frame dark={true}><ClassicCmp theme="dark"/></Frame>
+      </DCArtboard>
+      <DCArtboard id={`${id}-gd`} label="Glass · Dark" width={372} height={780}>
+        <Frame dark={true}><GlassCmp theme="dark"/></Frame>
+      </DCArtboard>
+    </DCSection>
+  );
+
+  const App = () => (
+    <DesignCanvas>
+      <PairRow id="welcome" label="Welcome" ClassicCmp={WelcomeV2} GlassCmp={GWelcomeV2}/>
+      <PairRow id="signin" label="Sign In" ClassicCmp={SignIn} GlassCmp={GSignIn}/>
+      <PairRow id="su1" label="Sign Up · 1 País" ClassicCmp={SignUp1Country} GlassCmp={GSignUp1Country}/>
+      <PairRow id="su2" label="Sign Up · 2 Dados" ClassicCmp={SignUp2GetStarted} GlassCmp={GSignUp2GetStarted}/>
+      <PairRow id="su3" label="Sign Up · 3 Senha" ClassicCmp={SignUp3Password} GlassCmp={GSignUp3Password}/>
+      <PairRow id="su4" label="Sign Up · 4 Código" ClassicCmp={SignUp4EmailCode} GlassCmp={GSignUp4EmailCode}/>
+      <PairRow id="fp1" label="Forgot · 1 E-mail" ClassicCmp={ForgotPwdEmail} GlassCmp={GForgotPwdEmail}/>
+      <PairRow id="fp2" label="Forgot · 2 2FA" ClassicCmp={ForgotPwd2faCode} GlassCmp={GForgotPwd2faCode}/>
+      <PairRow id="fp3" label="Forgot · 3 Nova senha" ClassicCmp={ForgotPwdReset} GlassCmp={GForgotPwdReset}/>
+      <PairRow id="fp4" label="Forgot · 4 Sucesso" ClassicCmp={ForgotPwdSuccess} GlassCmp={GForgotPwdSuccess}/>
+    </DesignCanvas>
+  );
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

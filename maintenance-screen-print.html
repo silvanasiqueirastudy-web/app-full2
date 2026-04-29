@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Maintenance Screen · eNor · Print</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --brand-25:#faf4ff; --brand-50:#f4eaff; --brand-100:#ead5ff;
+    --brand-200:#d5abff; --brand-300:#c082ff; --brand-400:#ab58ff;
+    --brand-500:#962EFF; --brand-600:#7825cc; --brand-700:#5a1c99;
+
+    --n-0:#FFFFFF; --n-25:#f4f5f5; --n-50:#e9ebec; --n-100:#d4d6d9;
+    --n-200:#a9aeb2; --n-300:#7e858c; --n-400:#565d64; --n-500:#28343f;
+    --n-600:#202a32; --n-700:#181f26; --n-800:#101519; --n-900:#0C0E11;
+
+    --font: 'DM Sans', -apple-system, system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    font-family: var(--font);
+    color: var(--n-600);
+  }
+
+  @page { size: A4 landscape; margin: 1cm; }
+
+  .page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 36px 48px 48px;
+    display: flex; flex-direction: column;
+  }
+
+  .page-header { margin-bottom: 32px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--n-300); margin-bottom: 8px;
+  }
+  .page-title {
+    font-size: 28px; font-weight: 600;
+    color: var(--n-600); letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+  .page-sub {
+    font-size: 13px; color: var(--n-400);
+    max-width: 780px; line-height: 1.55; margin: 0;
+  }
+  .page-sub code {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--n-50); padding: 2px 5px; border-radius: 4px;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 32px 48px;
+    justify-content: center;
+    flex: 1;
+    align-items: center;
+  }
+
+  .card-col { display: flex; flex-direction: column; align-items: center; break-inside: avoid; }
+  .card-label { margin-top: 14px; text-align: center; }
+  .card-label .name {
+    font-size: 13px; font-weight: 600; color: var(--n-500);
+    letter-spacing: -0.01em; margin-bottom: 3px;
+  }
+  .card-label .desc {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--n-300); letter-spacing: 0.05em;
+  }
+
+  /* iPhone-like frame */
+  .phone {
+    width: 320px; height: 672px;
+    background: #000;
+    border-radius: 48px;
+    padding: 10px;
+    position: relative;
+    box-shadow: 0 14px 40px rgba(12,14,17,0.18);
+  }
+  .phone-inner {
+    width: 100%; height: 100%;
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    background: #fff;
+  }
+  .phone-notch {
+    position: absolute; top: 18px; left: 50%;
+    transform: translateX(-50%);
+    width: 96px; height: 28px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 20;
+  }
+
+  .screen {
+    width: 100%; height: 100%;
+    position: relative;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ═══ MAINTENANCE SCREEN ═══ */
+  .maint { padding: 0; display: flex; flex-direction: column; position: relative; }
+
+  .maint .top-band {
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 100%, rgba(255,255,255,0.12), transparent 70%),
+      linear-gradient(160deg, var(--brand-500) 0%, var(--brand-600) 55%, var(--brand-700) 100%);
+    color: var(--n-0);
+    padding: 64px 22px 78px;
+    position: relative;
+    overflow: hidden;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+  }
+
+  .maint .gear-wrap .orbit {
+    position: absolute;
+    left: 50%; top: 50%;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.10);
+    transform: translate(-50%, -50%);
+  }
+  .maint .gear-wrap .orbit-1 { width: 160px; height: 160px; }
+  .maint .gear-wrap .orbit-2 { width: 230px; height: 230px; border-color: rgba(255,255,255,0.06); }
+  .maint .gear-wrap .orbit-3 { width: 320px; height: 320px; border-color: rgba(255,255,255,0.04); }
+  .maint .orbit-dot {
+    position: absolute;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.8);
+    top: -3px; left: 50%; margin-left: -3px;
+  }
+  .maint .gear-wrap .orbit-spin-1 {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 160px; height: 160px;
+    transform: translate(-50%, -50%);
+  }
+  .maint .gear-wrap .orbit-spin-2 {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 230px; height: 230px;
+    transform: translate(-50%, -50%) rotate(140deg);
+  }
+
+  .maint .top-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.08) 1px, transparent 0);
+    background-size: 18px 18px;
+    opacity: 0.35;
+  }
+
+  .maint .brand-row {
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .maint .gear-wrap {
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+    height: 118px;
+    z-index: 2;
+  }
+  .maint .gear-core {
+    position: absolute;
+    width: 108px; height: 108px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
+  }
+  .maint .gear {
+    filter: drop-shadow(0 8px 18px rgba(30,9,51,0.35));
+    position: relative;
+    z-index: 3;
+  }
+
+  .maint .status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 13px 6px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.20);
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+  .maint .status-pill .sdot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #8FFFB3;
+    box-shadow: 0 0 0 3px rgba(143,255,179,0.25);
+  }
+
+  .maint .band-inner {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+  }
+
+  .maint .content {
+    flex: 1;
+    padding: 24px 20px 24px;
+    display: flex; flex-direction: column;
+    align-items: center;
+    margin: -46px 14px 0;
+    border-radius: 22px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .maint.light { background: var(--n-25); }
+  .maint.light .content {
+    background: #fff;
+    box-shadow:
+      0 2px 6px rgba(12,14,17,0.04),
+      0 18px 42px -12px rgba(12,14,17,0.12);
+  }
+  .maint.light h1 { color: var(--n-600); }
+  .maint.light p.lead { color: var(--n-400); }
+  .maint.light p.sub { color: var(--n-300); }
+
+  .maint.dark { background: var(--n-900); }
+  .maint.dark .content {
+    background: var(--n-800);
+    box-shadow:
+      0 2px 6px rgba(0,0,0,0.3),
+      0 18px 42px -12px rgba(0,0,0,0.5);
+    border: 1px solid var(--n-700);
+  }
+  .maint.dark h1 { color: #fff; }
+  .maint.dark p.lead { color: var(--n-100); }
+  .maint.dark p.sub { color: var(--n-200); }
+
+  .maint .faq-card {
+    margin-top: 22px;
+    width: 100%;
+    border-radius: 15px;
+    padding: 13px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .maint.light .faq-card {
+    background: var(--brand-25);
+    border: 1px solid var(--brand-50);
+  }
+  .maint.dark .faq-card {
+    background: var(--n-700);
+    border: 1px solid var(--n-600);
+  }
+  .maint .faq-ico {
+    width: 36px; height: 36px;
+    border-radius: 11px;
+    background: var(--brand-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(150,46,255,0.35);
+  }
+  .maint .faq-text { flex: 1; }
+  .maint .faq-t1 {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .maint .faq-t2 {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .maint.light .faq-t1 { color: var(--n-600); }
+  .maint.light .faq-t2 { color: var(--n-400); }
+  .maint.dark .faq-t1 { color: #fff; }
+  .maint.dark .faq-t2 { color: var(--n-200); }
+  .maint h1 {
+    font-size: 24px; font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin: 0 0 9px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .maint p.lead {
+    font-size: 13px; line-height: 1.5;
+    text-align: center;
+    margin: 0 auto 8px;
+    max-width: 260px;
+    text-wrap: pretty;
+  }
+  .maint p.sub {
+    font-size: 12px; line-height: 1.45;
+    text-align: center;
+    margin: 0 auto;
+    max-width: 240px;
+    text-wrap: pretty;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { min-height: auto; padding: 12mm 14mm; }
+    .phone { box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="page-header">
+    <div class="eyebrow">eNor · Firebase Remote Config <span style="color: var(--brand-500); font-weight: 600;">app_maintenance = true</span></div>
+    <h1 class="page-title">Tela de manutenção</h1>
+    <p class="page-sub">Tela bloqueante exibida logo após a splash quando a flag <code>app_maintenance</code> (ou <code>staging_app_maintenance</code>) está ativa. Sem botões, apenas informa e pede para tentar novamente em instantes. Segue o padrão de <code>security-blocked-screen</code>.</p>
+  </div>
+
+  <div class="stage">
+    <!-- LIGHT -->
+    <div class="card-col">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-inner">
+          <div class="screen maint light">
+            <div class="top-band">
+              <div class="band-inner">
+                <div class="brand-row">
+                  <svg height="20" viewBox="0 0 1005 196" fill="none" style="display:block">
+                    <path fill="#fff" d="M86.2 195.1C68.6 195.1 53.3 191.4 40.3 184.1C27.4 176.7 17.4 165.8 10.4 151.1C3.4 136.4 0 118.2 0 96.2C0 64.1 7.3 40.1 21.8 24C36.3 7.9 56.3 0 81.7 0C107.1 0 117.6 4.50002 129.6 13.4C141.7 22.3 150.3 34.4 155.5 49.6C160.7 64.8 163.2 81.9 163 101.1H13.5L15.4 76.5H145.6L135.2 80.2C134.5 61.6 129.8 47.6 121.2 38.4C112.6 29.2 99.5 24.6 81.8 24.6C64.1 24.6 59.5 26.7999 51.4 31.2999C43.3 35.7999 37.3 43.6 33.3 54.6C29.3 65.7 27.3 81.1 27.3 101.1C27.3 121.1 32.6 140.9 43.2 152.8C53.8 164.6 68.6 170.5 87.8 170.5C107 170.5 105.4 169.8 113.1 168.5C120.8 167.2 127.9 165.2 134.4 162.7C140.9 160.2 146.6 157.5 151.5 154.5V182.1C142.6 186.3 132.7 189.6 121.8 191.8C111 194 99.1 195.2 86.2 195.2V195.1Z"/>
+                    <path fill="#fff" d="M302.899 18.2999C308.899 15.2999 314.999 12.5999 321.399 10.2999C327.799 7.99993 334.199 6 340.799 4.5C347.399 3 354.099 1.89998 360.899 1.09998C367.799 0.399976 374.599 0 381.599 0C399.699 0 414.199 2.7 424.899 8C435.599 13.4 443.399 21.0999 448.199 31.2999C453.099 41.4999 455.499 53.7999 455.499 68.2V189.4H428.599V68.2C428.599 63.7 428.099 59 426.899 54C425.799 49 423.599 44.3 420.399 39.6C417.199 35 412.199 31.3 405.499 28.4C398.799 25.5 389.799 24.1 378.599 24.1C367.399 24.1 362.899 24.7 354.699 26C346.499 27.2 338.199 29.1 329.699 31.6V189.4H302.899V18.2V18.2999Z"/>
+                    <path fill="#fff" d="M681.1 195.1C652 195.1 630.4 186.5 616.4 169.2C602.3 151.9 595.3 127.9 595.3 97.0001C595.3 66.1001 602.7 40.5 617.5 24.3C632.3 8.20005 653.2 0.100098 680.4 0.100098C707.6 0.100098 717 4.10007 729.6 12.2001C742.3 20.3001 751.6 31.6001 757.6 46.1001C763.6 60.7001 766.5 77.6001 766.5 97.0001C766.5 127.6 759.1 151.6 744.3 169C729.5 186.4 708.4 195.1 681.1 195.1ZM680.7 170.5C695.9 170.5 707.7 167.2 716.1 160.6C724.5 154 730.6 145.2 734.2 134.1C737.8 123 739.6 110.6 739.6 97.0001C739.6 83.4001 737.7 69.6001 734 58.8C730.3 48 724.1 39.6001 715.5 33.6001C706.9 27.6001 695.3 24.7001 680.6 24.7001C665.9 24.7001 654 27.9001 645.5 34.4001C637.1 40.9001 631 49.5 627.4 60.3C623.8 71.1001 622 83.4001 622 97.0001C622 118.9 626.4 136.6 635.1 150.2C643.8 163.8 659 170.5 680.6 170.5H680.7Z"/>
+                    <path fill="#fff" d="M906.399 189.5V18.2999C909.399 17.0999 915.099 14.9 923.699 11.9C932.299 8.90002 942.599 6.19995 954.699 3.69995C966.799 1.19995 979.199 0 992.199 0C1005.2 0 996.199 0.199951 998.199 0.699951C1000.2 1.19995 1002.2 1.69995 1004.2 2.19995V26.1C997.699 25.4 991.399 25 985.399 25C979.399 25 973.399 25.3 967.699 25.9C961.999 26.5 956.299 27.2999 950.599 28.2999C944.899 29.2999 939.199 30.2999 933.499 31.2999V189.5H906.399Z"/>
+                  </svg>
+                </div>
+                <div class="gear-wrap">
+                  <div class="orbit orbit-3"></div>
+                  <div class="orbit orbit-2"></div>
+                  <div class="orbit orbit-1"></div>
+                  <div class="orbit-spin-2"><div class="orbit-dot" style="opacity:0.6"></div></div>
+                  <div class="orbit-spin-1"><div class="orbit-dot"></div></div>
+                  <div class="gear-core"></div>
+                  <svg class="gear" width="86" height="86" viewBox="0 0 100 100" fill="none">
+                    <path fill="rgba(255,255,255,0.98)" d="M50 10.5c2.2 0 4.1 1.5 4.5 3.7l1.2 6.1a30 30 0 0 1 6 2.5l5.1-3.5a4.6 4.6 0 0 1 5.9.5l4.7 4.7a4.6 4.6 0 0 1 .5 5.9l-3.5 5.1a30 30 0 0 1 2.5 6l6.1 1.2c2.2.4 3.7 2.3 3.7 4.5v6.6c0 2.2-1.5 4.1-3.7 4.5l-6.1 1.2a30 30 0 0 1-2.5 6l3.5 5.1a4.6 4.6 0 0 1-.5 5.9l-4.7 4.7a4.6 4.6 0 0 1-5.9.5l-5.1-3.5a30 30 0 0 1-6 2.5l-1.2 6.1c-.4 2.2-2.3 3.7-4.5 3.7h-6.6c-2.2 0-4.1-1.5-4.5-3.7l-1.2-6.1a30 30 0 0 1-6-2.5l-5.1 3.5a4.6 4.6 0 0 1-5.9-.5l-4.7-4.7a4.6 4.6 0 0 1-.5-5.9l3.5-5.1a30 30 0 0 1-2.5-6l-6.1-1.2c-2.2-.4-3.7-2.3-3.7-4.5v-6.6c0-2.2 1.5-4.1 3.7-4.5l6.1-1.2a30 30 0 0 1 2.5-6l-3.5-5.1a4.6 4.6 0 0 1 .5-5.9l4.7-4.7a4.6 4.6 0 0 1 5.9-.5l5.1 3.5a30 30 0 0 1 6-2.5l1.2-6.1c.4-2.2 2.3-3.7 4.5-3.7h6.6ZM50 37a13 13 0 1 0 0 26 13 13 0 0 0 0-26Z"/>
+                  </svg>
+                </div>
+                <div style="margin-top:18px; display:flex; justify-content:center; position:relative; z-index:2;">
+                  <div class="status-pill">
+                    <span class="sdot"></span>
+                    Manutenção em andamento
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="content">
+              <h1>Estamos em manutenção</h1>
+              <p class="lead">O app está passando por uma atualização rápida. Sua conta e seus valores seguem seguros, você não perdeu acesso.</p>
+              <p class="sub">Tente novamente em instantes.</p>
+              <div class="faq-card" style="margin-top:24px;">
+                <div class="faq-ico">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2"/>
+                    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.9.4-1.5 1.1-1.5 2v.7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="11.5" cy="17.5" r="1.1" fill="#fff"/>
+                  </svg>
+                </div>
+                <div class="faq-text">
+                  <div class="faq-t1">Precisa de ajuda?</div>
+                  <div class="faq-t2">Confira nossas perguntas frequentes.</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 17L17 7M17 7H9M17 7v8" stroke="#7e858c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-label">
+        <div class="name">Modo claro</div>
+        <div class="desc">LIGHT · DEFAULT</div>
+      </div>
+    </div>
+
+    <!-- DARK -->
+    <div class="card-col">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-inner" style="background:#0C0E11;">
+          <div class="screen maint dark">
+            <div class="top-band">
+              <div class="band-inner">
+                <div class="brand-row">
+                  <svg height="20" viewBox="0 0 1005 196" fill="none" style="display:block">
+                    <path fill="#fff" d="M86.2 195.1C68.6 195.1 53.3 191.4 40.3 184.1C27.4 176.7 17.4 165.8 10.4 151.1C3.4 136.4 0 118.2 0 96.2C0 64.1 7.3 40.1 21.8 24C36.3 7.9 56.3 0 81.7 0C107.1 0 117.6 4.50002 129.6 13.4C141.7 22.3 150.3 34.4 155.5 49.6C160.7 64.8 163.2 81.9 163 101.1H13.5L15.4 76.5H145.6L135.2 80.2C134.5 61.6 129.8 47.6 121.2 38.4C112.6 29.2 99.5 24.6 81.8 24.6C64.1 24.6 59.5 26.7999 51.4 31.2999C43.3 35.7999 37.3 43.6 33.3 54.6C29.3 65.7 27.3 81.1 27.3 101.1C27.3 121.1 32.6 140.9 43.2 152.8C53.8 164.6 68.6 170.5 87.8 170.5C107 170.5 105.4 169.8 113.1 168.5C120.8 167.2 127.9 165.2 134.4 162.7C140.9 160.2 146.6 157.5 151.5 154.5V182.1C142.6 186.3 132.7 189.6 121.8 191.8C111 194 99.1 195.2 86.2 195.2V195.1Z"/>
+                    <path fill="#fff" d="M302.899 18.2999C308.899 15.2999 314.999 12.5999 321.399 10.2999C327.799 7.99993 334.199 6 340.799 4.5C347.399 3 354.099 1.89998 360.899 1.09998C367.799 0.399976 374.599 0 381.599 0C399.699 0 414.199 2.7 424.899 8C435.599 13.4 443.399 21.0999 448.199 31.2999C453.099 41.4999 455.499 53.7999 455.499 68.2V189.4H428.599V68.2C428.599 63.7 428.099 59 426.899 54C425.799 49 423.599 44.3 420.399 39.6C417.199 35 412.199 31.3 405.499 28.4C398.799 25.5 389.799 24.1 378.599 24.1C367.399 24.1 362.899 24.7 354.699 26C346.499 27.2 338.199 29.1 329.699 31.6V189.4H302.899V18.2V18.2999Z"/>
+                    <path fill="#fff" d="M681.1 195.1C652 195.1 630.4 186.5 616.4 169.2C602.3 151.9 595.3 127.9 595.3 97.0001C595.3 66.1001 602.7 40.5 617.5 24.3C632.3 8.20005 653.2 0.100098 680.4 0.100098C707.6 0.100098 717 4.10007 729.6 12.2001C742.3 20.3001 751.6 31.6001 757.6 46.1001C763.6 60.7001 766.5 77.6001 766.5 97.0001C766.5 127.6 759.1 151.6 744.3 169C729.5 186.4 708.4 195.1 681.1 195.1ZM680.7 170.5C695.9 170.5 707.7 167.2 716.1 160.6C724.5 154 730.6 145.2 734.2 134.1C737.8 123 739.6 110.6 739.6 97.0001C739.6 83.4001 737.7 69.6001 734 58.8C730.3 48 724.1 39.6001 715.5 33.6001C706.9 27.6001 695.3 24.7001 680.6 24.7001C665.9 24.7001 654 27.9001 645.5 34.4001C637.1 40.9001 631 49.5 627.4 60.3C623.8 71.1001 622 83.4001 622 97.0001C622 118.9 626.4 136.6 635.1 150.2C643.8 163.8 659 170.5 680.6 170.5H680.7Z"/>
+                    <path fill="#fff" d="M906.399 189.5V18.2999C909.399 17.0999 915.099 14.9 923.699 11.9C932.299 8.90002 942.599 6.19995 954.699 3.69995C966.799 1.19995 979.199 0 992.199 0C1005.2 0 996.199 0.199951 998.199 0.699951C1000.2 1.19995 1002.2 1.69995 1004.2 2.19995V26.1C997.699 25.4 991.399 25 985.399 25C979.399 25 973.399 25.3 967.699 25.9C961.999 26.5 956.299 27.2999 950.599 28.2999C944.899 29.2999 939.199 30.2999 933.499 31.2999V189.5H906.399Z"/>
+                  </svg>
+                </div>
+                <div class="gear-wrap">
+                  <div class="orbit orbit-3"></div>
+                  <div class="orbit orbit-2"></div>
+                  <div class="orbit orbit-1"></div>
+                  <div class="orbit-spin-2"><div class="orbit-dot" style="opacity:0.6"></div></div>
+                  <div class="orbit-spin-1"><div class="orbit-dot"></div></div>
+                  <div class="gear-core"></div>
+                  <svg class="gear" width="86" height="86" viewBox="0 0 100 100" fill="none">
+                    <path fill="rgba(255,255,255,0.98)" d="M50 10.5c2.2 0 4.1 1.5 4.5 3.7l1.2 6.1a30 30 0 0 1 6 2.5l5.1-3.5a4.6 4.6 0 0 1 5.9.5l4.7 4.7a4.6 4.6 0 0 1 .5 5.9l-3.5 5.1a30 30 0 0 1 2.5 6l6.1 1.2c2.2.4 3.7 2.3 3.7 4.5v6.6c0 2.2-1.5 4.1-3.7 4.5l-6.1 1.2a30 30 0 0 1-2.5 6l3.5 5.1a4.6 4.6 0 0 1-.5 5.9l-4.7 4.7a4.6 4.6 0 0 1-5.9.5l-5.1-3.5a30 30 0 0 1-6 2.5l-1.2 6.1c-.4 2.2-2.3 3.7-4.5 3.7h-6.6c-2.2 0-4.1-1.5-4.5-3.7l-1.2-6.1a30 30 0 0 1-6-2.5l-5.1 3.5a4.6 4.6 0 0 1-5.9-.5l-4.7-4.7a4.6 4.6 0 0 1-.5-5.9l3.5-5.1a30 30 0 0 1-2.5-6l-6.1-1.2c-2.2-.4-3.7-2.3-3.7-4.5v-6.6c0-2.2 1.5-4.1 3.7-4.5l6.1-1.2a30 30 0 0 1 2.5-6l-3.5-5.1a4.6 4.6 0 0 1 .5-5.9l4.7-4.7a4.6 4.6 0 0 1 5.9-.5l5.1 3.5a30 30 0 0 1 6-2.5l1.2-6.1c.4-2.2 2.3-3.7 4.5-3.7h6.6ZM50 37a13 13 0 1 0 0 26 13 13 0 0 0 0-26Z"/>
+                  </svg>
+                </div>
+                <div style="margin-top:18px; display:flex; justify-content:center; position:relative; z-index:2;">
+                  <div class="status-pill">
+                    <span class="sdot"></span>
+                    Manutenção em andamento
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="content">
+              <h1>Estamos em manutenção</h1>
+              <p class="lead">O app está passando por uma atualização rápida. Sua conta e seus valores seguem seguros, você não perdeu acesso.</p>
+              <p class="sub">Tente novamente em instantes.</p>
+              <div class="faq-card" style="margin-top:24px;">
+                <div class="faq-ico">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2"/>
+                    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.9.4-1.5 1.1-1.5 2v.7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="11.5" cy="17.5" r="1.1" fill="#fff"/>
+                  </svg>
+                </div>
+                <div class="faq-text">
+                  <div class="faq-t1">Precisa de ajuda?</div>
+                  <div class="faq-t2">Confira nossas perguntas frequentes.</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 17L17 7M17 7H9M17 7v8" stroke="#a9aeb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-label">
+        <div class="name">Modo escuro</div>
+        <div class="desc">DARK · SYSTEM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => setTimeout(() => window.print(), 500));
+  } else {
+    window.addEventListener('load', () => setTimeout(() => window.print(), 800));
+  }
+</script>
+
+</body>
+</html>

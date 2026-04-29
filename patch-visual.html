@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Patch Visual — Tela de Manutenção · eNor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --brand-25:#faf4ff; --brand-50:#f4eaff; --brand-100:#ead5ff;
+    --brand-200:#d5abff; --brand-300:#c082ff; --brand-400:#ab58ff;
+    --brand-500:#962EFF; --brand-600:#7825cc; --brand-700:#5a1c99;
+    --brand-800:#3c1266;
+
+    --n-0:#FFFFFF; --n-25:#f4f5f5; --n-50:#e9ebec; --n-100:#d4d6d9;
+    --n-200:#a9aeb2; --n-300:#7e858c; --n-400:#565d64; --n-500:#28343f;
+    --n-600:#202a32; --n-700:#181f26; --n-800:#101519; --n-900:#0C0E11;
+
+    --issue: #E8580C;
+    --ok: #12A454;
+
+    --font: 'DM Sans', -apple-system, system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f5f6f7;
+    font-family: var(--font);
+    color: var(--n-600);
+    padding: 48px 32px 120px;
+  }
+
+  .doc { max-width: 1400px; margin: 0 auto; }
+
+  .doc-header { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--issue); font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .doc-title {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--n-600); margin: 0 0 10px;
+  }
+  .doc-sub {
+    font-size: 16px; color: var(--n-400);
+    max-width: 780px; line-height: 1.55; margin: 0;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 36px;
+  }
+  @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
+
+  .phone-col { display: flex; flex-direction: column; align-items: center; }
+  .phone-label {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 20px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: 600;
+  }
+  .phone-label .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 10px; letter-spacing: 0.12em;
+  }
+  .phone-label.current .badge {
+    background: rgba(232,88,12,0.1); color: var(--issue);
+  }
+  .phone-label.target .badge {
+    background: rgba(18,164,84,0.1); color: var(--ok);
+  }
+  .phone-label .sep { color: var(--n-200); }
+  .phone-label .desc {
+    font-family: var(--font); font-size: 13px; letter-spacing: 0;
+    text-transform: none; color: var(--n-400); font-weight: 500;
+  }
+
+  /* Phone frame */
+  .phone-wrap { position: relative; }
+  .phone {
+    width: 372px; height: 780px;
+    background: var(--n-0);
+    border-radius: 52px;
+    border: 8px solid #1a1a1a;
+    box-shadow:
+      0 30px 60px -20px rgba(12,14,17,0.25),
+      0 10px 20px -10px rgba(12,14,17,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .phone .dyn-island {
+    position: absolute;
+    top: 10px; left: 50%; transform: translateX(-50%);
+    width: 104px; height: 32px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 50;
+  }
+  .screen {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    background: #f5f6f7;
+    display: flex; flex-direction: column;
+  }
+
+  /* ═══ SHARED MAINTENANCE LAYOUT ═══ */
+  .top-band {
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 100%, rgba(255,255,255,0.12), transparent 70%),
+      linear-gradient(160deg, var(--brand-500) 0%, var(--brand-600) 55%, var(--brand-700) 100%);
+    color: var(--n-0);
+    padding: 70px 24px 88px;
+    position: relative;
+    overflow: hidden;
+    border-bottom-left-radius: 32px;
+    border-bottom-right-radius: 32px;
+  }
+  .brand-row {
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 22px;
+    position: relative; z-index: 2;
+  }
+  .enor-logo { height: 22px; width: auto; }
+
+  .gear-wrap {
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+    height: 132px; width: 100%;
+    z-index: 2;
+  }
+  .orbit {
+    position: absolute;
+    left: 50%; top: 50%;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.10);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .orbit-1 { width: 180px; height: 180px; }
+  .orbit-2 { width: 260px; height: 260px; border-color: rgba(255,255,255,0.06); }
+  .orbit-3 { width: 360px; height: 360px; border-color: rgba(255,255,255,0.04); }
+
+  /* CARD */
+  .content-card {
+    margin: -52px 16px 0;
+    background: var(--n-0);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow:
+      0 20px 60px -20px rgba(12,14,17,0.18),
+      0 4px 12px -4px rgba(12,14,17,0.06);
+    position: relative;
+    z-index: 3;
+  }
+
+  h1.title {
+    font-size: 28px; font-weight: 700;
+    letter-spacing: -0.03em; line-height: 1.1;
+    color: var(--n-600);
+    margin: 0 0 10px;
+  }
+  p.lead {
+    font-size: 15px; line-height: 1.5;
+    color: var(--n-400);
+    margin: 0 0 10px;
+    text-wrap: pretty;
+  }
+  p.sub {
+    font-size: 13px; line-height: 1.5;
+    color: var(--n-300);
+    margin: 0;
+  }
+
+  .faq-ico {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--brand-500);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px -4px rgba(150,46,255,0.5);
+  }
+  .faq-text { flex: 1; min-width: 0; }
+  .faq-text .name {
+    font-size: 14px; font-weight: 700; color: var(--n-600);
+    letter-spacing: -0.01em; margin-bottom: 2px;
+  }
+  .faq-text .desc {
+    font-size: 13px; color: var(--n-400); line-height: 1.4;
+  }
+  .chev {
+    color: var(--n-300); flex-shrink: 0;
+  }
+
+  /* ═══ CURRENT STATE (reconstruction) ═══ */
+  .current .top-band {
+    box-shadow: none; /* #9: sombra roxa ausente */
+    padding-bottom: 60px;
+  }
+  .current .top-band::before { content: none; /* #10: grain ausente */ }
+  .current .gear-wrap { height: 150px; }
+  .current .fake-gear {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 3;
+    box-shadow: 0 0 0 6px rgba(255,255,255,0.06);
+  }
+  .current .dots-stack {
+    position: absolute;
+    left: 50%; top: 0;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .current .dots-stack .d {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,0.6);
+  }
+  /* no pill */
+  .current .content-card {
+    margin-top: 28px; /* #5: sem overlap */
+    text-align: left;
+  }
+  .current .content-card h1.title { text-align: left; }
+  .current .content-card p.lead { text-align: left; }
+  .current .content-card p.sub { text-align: left; }
+
+  .current .faq-card-external {
+    margin: 16px 16px 0;
+    background: var(--n-0);
+    border-radius: 20px;
+    padding: 16px 18px;
+    box-shadow:
+      0 12px 40px -16px rgba(12,14,17,0.16),
+      0 2px 8px -2px rgba(12,14,17,0.05);
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  /* ═══ TARGET STATE (design) ═══ */
+  .target .top-band {
+    box-shadow: 0 12px 40px -12px rgba(90,28,153,0.4);
+  }
+  .target .top-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.08) 1px, transparent 0);
+    background-size: 20px 20px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .target .real-gear {
+    position: relative; z-index: 3;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+  }
+  .target .core-halo {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 120px; height: 120px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
+    z-index: 1;
+    animation: pulse 3.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+  }
+  .target .orbit-spin-1, .target .orbit-spin-2 {
+    position: absolute;
+    left: 50%; top: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .target .orbit-spin-1 {
+    width: 180px; height: 180px;
+    animation: spin-cw 8s linear infinite;
+  }
+  .target .orbit-spin-2 {
+    width: 260px; height: 260px;
+    animation: spin-ccw 14s linear infinite;
+  }
+  @keyframes spin-cw { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @keyframes spin-ccw { to { transform: translate(-50%, -50%) rotate(-360deg); } }
+  .orbit-dot {
+    position: absolute;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 12px rgba(255,255,255,0.8);
+    top: -3px; left: 50%; margin-left: -3px;
+  }
+
+  .target .status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px 7px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.20);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 12px; font-weight: 500;
+    color: #fff;
+    position: relative; z-index: 2;
+  }
+  .target .status-pill .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #8FFFB3;
+    box-shadow: 0 0 0 4px rgba(143,255,179,0.25);
+    animation: heartbeat 2s ease-out infinite;
+  }
+  @keyframes heartbeat {
+    0% { box-shadow: 0 0 0 0 rgba(143,255,179,0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(143,255,179,0); }
+    100% { box-shadow: 0 0 0 0 rgba(143,255,179,0); }
+  }
+  .target .pill-wrap {
+    margin-top: 20px;
+    display: flex; justify-content: center;
+    position: relative; z-index: 2;
+  }
+
+  .target .content-card { text-align: center; }
+  .target .content-card p.lead { max-width: 300px; margin-left: auto; margin-right: auto; margin-bottom: 10px; text-wrap: balance; }
+  .target .content-card p.sub { max-width: 280px; margin-left: auto; margin-right: auto; }
+  .target .content-card h1.title { text-wrap: balance; }
+
+  .target .faq-card {
+    margin-top: 28px;
+    width: 100%;
+    background: var(--brand-25);
+    border: 1px solid var(--brand-50);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex; align-items: center; gap: 14px;
+    text-align: left;
+  }
+
+  /* ═══ CALLOUT MARKERS ═══ */
+  .markers { position: absolute; inset: 0; pointer-events: none; z-index: 100; }
+  .marker {
+    position: absolute;
+    display: flex; align-items: center; gap: 8px;
+    pointer-events: auto;
+  }
+  .marker .pin {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--issue); color: #fff;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(232,88,12,0.4), 0 0 0 3px #fff;
+    flex-shrink: 0;
+  }
+  .marker.ok .pin {
+    background: var(--ok);
+    box-shadow: 0 4px 12px rgba(18,164,84,0.4), 0 0 0 3px #fff;
+  }
+  .marker .line-h {
+    height: 1px; background: var(--issue);
+    flex-shrink: 0;
+  }
+  .marker.ok .line-h { background: var(--ok); }
+  .marker .tag {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--issue);
+    background: #fff; padding: 4px 8px; border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(12,14,17,0.1);
+    white-space: nowrap;
+  }
+  .marker.ok .tag { color: var(--ok); }
+
+  /* positioning — CURRENT side */
+  .m-cur-1 { top: 170px; left: -150px; }    /* pill ausente */
+  .m-cur-1 .line-h { width: 150px; }
+
+  .m-cur-2 { top: 110px; left: -130px; }   /* logo text */
+  .m-cur-2 .line-h { width: 70px; }
+
+  .m-cur-3 { top: 240px; right: -140px; flex-direction: row-reverse; } /* gear wrong */
+  .m-cur-3 .line-h { width: 70px; }
+
+  .m-cur-4 { top: 310px; left: -100px; }   /* card no overlap */
+  .m-cur-4 .line-h { width: 100px; }
+
+  .m-cur-5 { top: 430px; right: -120px; flex-direction: row-reverse; } /* text left aligned */
+  .m-cur-5 .line-h { width: 60px; }
+
+  .m-cur-6 { top: 540px; right: -140px; flex-direction: row-reverse; } /* faq separate */
+  .m-cur-6 .line-h { width: 80px; }
+
+  .m-cur-7 { top: 370px; left: -120px; }   /* title 2 lines */
+  .m-cur-7 .line-h { width: 80px; }
+
+  /* positioning — TARGET side (green OK pins) */
+  .m-tgt-1 { top: 260px; right: -160px; flex-direction: row-reverse; }
+  .m-tgt-1 .line-h { width: 100px; }
+
+  .m-tgt-2 { top: 110px; left: -130px; }
+  .m-tgt-2 .line-h { width: 70px; }
+
+  .m-tgt-3 { top: 210px; right: -120px; flex-direction: row-reverse; }
+  .m-tgt-3 .line-h { width: 60px; }
+
+  .m-tgt-4 { top: 300px; left: -120px; }
+  .m-tgt-4 .line-h { width: 110px; }
+
+  .m-tgt-5 { top: 440px; right: -120px; flex-direction: row-reverse; }
+  .m-tgt-5 .line-h { width: 60px; }
+
+  .m-tgt-6 { top: 590px; right: -140px; flex-direction: row-reverse; }
+  .m-tgt-6 .line-h { width: 80px; }
+
+  .m-tgt-7 { top: 380px; left: -100px; }
+  .m-tgt-7 .line-h { width: 60px; }
+
+  /* ═══ LEGEND ═══ */
+  .legend {
+    margin-top: 72px;
+    background: #fff;
+    border-radius: 24px;
+    padding: 36px 40px;
+    box-shadow: 0 8px 24px -12px rgba(12,14,17,0.08);
+  }
+  .legend h2 {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+    margin: 0 0 28px;
+    color: var(--n-600);
+  }
+  .fix-item {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 20px;
+    padding: 24px 0;
+    border-top: 1px solid var(--n-50);
+  }
+  .fix-item:first-of-type { border-top: 0; padding-top: 0; }
+  .fix-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--issue); color: #fff;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .fix-title {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
+    color: var(--n-600); margin: 0 0 4px;
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fix-pill {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px; font-weight: 600;
+  }
+  .fix-pill.hi { background: rgba(232,88,12,0.1); color: var(--issue); }
+  .fix-pill.md { background: rgba(245,158,11,0.12); color: #a85a00; }
+  .fix-pill.lo { background: rgba(18,164,84,0.1); color: var(--ok); }
+  .fix-desc {
+    font-size: 14px; line-height: 1.55; color: var(--n-400);
+    margin: 0 0 12px;
+  }
+  .fix-specs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  @media (max-width: 720px) { .fix-specs { grid-template-columns: 1fr; } }
+  .spec-block {
+    background: var(--n-25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    position: relative;
+  }
+  .spec-block.bad { background: #fdf0ea; }
+  .spec-block.good { background: #eaf7ef; }
+  .spec-label {
+    font-family: var(--mono); font-size: 9px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 8px;
+  }
+  .spec-block.bad .spec-label { color: var(--issue); }
+  .spec-block.good .spec-label { color: var(--ok); }
+  pre.code {
+    font-family: var(--mono); font-size: 11.5px;
+    color: var(--n-600); margin: 0;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre.code .k { color: var(--n-300); }
+  pre.code .v { color: var(--brand-600); font-weight: 500; }
+  pre.code .s { color: #12A454; }
+
+</style>
+</head>
+<body>
+
+<div class="doc">
+
+  <div class="doc-header">
+    <div class="eyebrow">Patch visual · Dev review</div>
+    <h1 class="doc-title">Tela de Manutenção — diferenças vs. design</h1>
+    <p class="doc-sub">
+      Comparação lado a lado da implementação atual (reconstruída a partir do screenshot) e do design original.
+      Marcadores numerados em laranja indicam pontos que precisam de ajuste. Cada item tem o spec técnico exato
+      no rodapé, pronto para aplicar em React Native.
+    </p>
+  </div>
+
+  <div class="stage">
+
+    <!-- ═══ CURRENT STATE ═══ -->
+    <div class="phone-col">
+      <div class="phone-label current">
+        <span class="badge">● Atual</span>
+        <span class="sep">—</span>
+        <span class="desc">Reconstrução do screenshot do simulador</span>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="dyn-island"></div>
+          <div class="screen current">
+            <div class="top-band">
+              <div class="brand-row">
+                <!-- Logo as text (wrong) -->
+                <div style="font-family: var(--font); font-size: 20px; font-weight: 400; color: #fff; letter-spacing: 0.15em;">
+                  e&nbsp;n&nbsp;o&nbsp;r
+                </div>
+              </div>
+              <div class="gear-wrap">
+                <div class="orbit orbit-1"></div>
+                <div class="orbit orbit-2"></div>
+                <!-- fake stacked dots -->
+                <div class="dots-stack" style="top: 30px;">
+                  <span class="d"></span>
+                  <span class="d"></span>
+                </div>
+                <div class="fake-gear">
+                  <!-- wrong icon (flower/badge) -->
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M20 4 C22 8, 26 8, 28 4 C30 8, 34 8, 36 12 C32 14, 32 18, 36 20 C32 22, 32 26, 36 28 C34 32, 30 32, 28 36 C26 32, 22 32, 20 36 C18 32, 14 32, 12 36 C10 32, 6 32, 4 28 C8 26, 8 22, 4 20 C8 18, 8 14, 4 12 C6 8, 10 8, 12 4 C14 8, 18 8, 20 4Z" fill="#fff"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <!-- FAQ separated card, content text-aligned left -->
+            <div class="content-card">
+              <h1 class="title">Estamos em<br/>manutenção</h1>
+              <p class="lead">O app está passando por uma atualização rápida. Sua conta e seus valores seguem seguros, você não perdeu acesso.</p>
+              <p class="sub">Tente novamente em instantes.</p>
+            </div>
+            <div class="faq-card-external">
+              <div class="faq-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 16h.01" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="faq-text">
+                <div class="name">Precisa de ajuda?</div>
+                <div class="desc">Confira nossas perguntas frequentes.</div>
+              </div>
+              <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- markers -->
+        <div class="markers">
+          <div class="marker m-cur-2"><span class="tag">Logo como texto</span><div class="line-h"></div><div class="pin">2</div></div>
+          <div class="marker m-cur-1"><div class="pin">1</div><div class="line-h"></div><span class="tag">Pill faltando</span></div>
+          <div class="marker m-cur-3"><div class="pin">3</div><div class="line-h"></div><span class="tag">Engrenagem errada</span></div>
+          <div class="marker m-cur-4"><div class="pin">5</div><div class="line-h"></div><span class="tag">Sem overlap</span></div>
+          <div class="marker m-cur-7"><div class="pin">4</div><div class="line-h"></div><span class="tag">Título em 2 linhas</span></div>
+          <div class="marker m-cur-5"><div class="pin">6</div><div class="line-h"></div><span class="tag">Texto à esquerda</span></div>
+          <div class="marker m-cur-6"><div class="pin">7</div><div class="line-h"></div><span class="tag">FAQ solto</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TARGET STATE ═══ -->
+    <div class="phone-col">
+      <div class="phone-label target">
+        <span class="badge">✓ Design</span>
+        <span class="sep">—</span>
+        <span class="desc">Layout de referência em <code style="font-family: var(--mono); font-size: 11px;">maintenance-screen.html</code></span>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="dyn-island"></div>
+          <div class="screen target">
+            <div class="top-band">
+              <div class="brand-row">
+                <!-- Real eNor logo -->
+                <svg class="enor-logo" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8.5 8 C4 8, 2 11.5, 2 16 S4 24, 8.5 24 C12 24, 14.5 22, 15 19 H11 C10.7 20.3, 9.8 20.8, 8.5 20.8 C6.3 20.8, 5.5 19, 5.3 17.3 H15.2 V16 C15.2 11.5, 13 8, 8.5 8Z M8.5 11.2 C10.5 11.2, 11.3 12.5, 11.3 14 H5.3 C5.5 12.5, 6.3 11.2, 8.5 11.2Z" fill="#fff"/>
+                  <path d="M20 24 V8.5 H23.5 V10.5 C24.5 9, 26 8, 28 8 C31.5 8, 33.5 10.5, 33.5 14 V24 H30 V15 C30 13, 29 11.8, 27 11.8 C25 11.8, 23.5 13.2, 23.5 15.5 V24 H20Z" fill="#fff"/>
+                  <circle cx="42" cy="22" r="1.8" fill="#fff"/>
+                  <path d="M50 16 C50 11.2, 53.5 8, 58 8 S66 11.2, 66 16 S62.5 24, 58 24 S50 20.8, 50 16Z M53.5 16 C53.5 18.8, 55.3 20.5, 58 20.5 S62.5 18.8, 62.5 16 S60.7 11.5, 58 11.5 S53.5 13.2, 53.5 16Z" fill="#fff"/>
+                  <path d="M70 24 V8.5 H73.5 V10.8 C74.3 9.3, 75.8 8.2, 78 8.2 V11.8 C75.3 11.5, 73.5 13, 73.5 16 V24 H70Z" fill="#fff"/>
+                </svg>
+              </div>
+              <div class="gear-wrap">
+                <div class="orbit orbit-3"></div>
+                <div class="orbit orbit-2"></div>
+                <div class="orbit orbit-1"></div>
+                <div class="core-halo"></div>
+                <div class="orbit-spin-1"><span class="orbit-dot"></span></div>
+                <div class="orbit-spin-2"><span class="orbit-dot"></span></div>
+                <!-- Real mechanical gear -->
+                <svg class="real-gear" width="92" height="92" viewBox="0 0 100 100" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M56.5 6 L58.5 14.5 C60.5 15, 62.4 15.8, 64.2 16.7 L71.5 11.8 L80.2 20.5 L75.3 27.8 C76.2 29.6, 77 31.5, 77.5 33.5 L86 35.5 L86 48.5 L77.5 50.5 C77 52.5, 76.2 54.4, 75.3 56.2 L80.2 63.5 L71.5 72.2 L64.2 67.3 C62.4 68.2, 60.5 69, 58.5 69.5 L56.5 78 L43.5 78 L41.5 69.5 C39.5 69, 37.6 68.2, 35.8 67.3 L28.5 72.2 L19.8 63.5 L24.7 56.2 C23.8 54.4, 23 52.5, 22.5 50.5 L14 48.5 L14 35.5 L22.5 33.5 C23 31.5, 23.8 29.6, 24.7 27.8 L19.8 20.5 L28.5 11.8 L35.8 16.7 C37.6 15.8, 39.5 15, 41.5 14.5 L43.5 6 L56.5 6Z M50 37 C42.8 37, 37 42.8, 37 50 S42.8 63, 50 63 S63 57.2, 63 50 S57.2 37, 50 37Z" fill="#fff"/>
+                </svg>
+              </div>
+              <div class="pill-wrap">
+                <div class="status-pill">
+                  <span class="dot"></span>
+                  Manutenção em andamento
+                </div>
+              </div>
+            </div>
+            <div class="content-card">
+              <h1 class="title">Estamos em manutenção</h1>
+              <p class="lead">O app está passando por uma atualização rápida. Sua conta e seus valores seguem seguros, você não perdeu acesso.</p>
+              <p class="sub">Tente novamente em instantes.</p>
+              <div class="faq-card">
+                <div class="faq-ico">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 16h.01" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="faq-text">
+                  <div class="name">Precisa de ajuda?</div>
+                  <div class="desc">Confira nossas perguntas frequentes.</div>
+                </div>
+                <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- markers green -->
+        <div class="markers">
+          <div class="marker ok m-tgt-2"><span class="tag">Logo SVG</span><div class="line-h"></div><div class="pin">2</div></div>
+          <div class="marker ok m-tgt-3"><div class="pin">3</div><div class="line-h"></div><span class="tag">Engrenagem correta</span></div>
+          <div class="marker ok m-tgt-1"><div class="pin">1</div><div class="line-h"></div><span class="tag">Pill status</span></div>
+          <div class="marker ok m-tgt-4"><span class="tag">Overlap -52px</span><div class="line-h"></div><div class="pin">5</div></div>
+          <div class="marker ok m-tgt-7"><span class="tag">Título 1 linha</span><div class="line-h"></div><div class="pin">4</div></div>
+          <div class="marker ok m-tgt-5"><div class="pin">6</div><div class="line-h"></div><span class="tag">Texto centro</span></div>
+          <div class="marker ok m-tgt-6"><div class="pin">7</div><div class="line-h"></div><span class="tag">FAQ interno</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ LEGEND / FIX SPECS ═══ -->
+  <div class="legend">
+    <h2>Fix specs — copiáveis para o código</h2>
+
+    <!-- 1 -->
+    <div class="fix-item">
+      <div class="fix-num">1</div>
+      <div>
+        <h3 class="fix-title">Adicionar pill "Manutenção em andamento" <span class="fix-pill hi">Alta prioridade</span></h3>
+        <p class="fix-desc">Entre a engrenagem e o card branco, dentro da banda roxa. Elemento visual de "status ativo" — crítico para a leitura da tela. Margin-top: 20px da engrenagem.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+            <pre class="code">// ausente</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado (React Native)</div>
+<pre class="code">&lt;View style={<span class="v">styles.pill</span>}&gt;
+  &lt;View style={<span class="v">styles.pillDot</span>} /&gt;
+  &lt;Text style={<span class="v">styles.pillText</span>}&gt;
+    <span class="s">"Manutenção em andamento"</span>
+  &lt;/Text&gt;
+&lt;/View&gt;
+
+<span class="k">pill</span>: {
+  flexDirection: <span class="s">'row'</span>, alignItems: <span class="s">'center'</span>,
+  gap: <span class="v">8</span>, paddingVertical: <span class="v">7</span>,
+  paddingLeft: <span class="v">12</span>, paddingRight: <span class="v">14</span>,
+  borderRadius: <span class="v">999</span>,
+  backgroundColor: <span class="s">'rgba(255,255,255,0.14)'</span>,
+  borderWidth: <span class="v">1</span>,
+  borderColor: <span class="s">'rgba(255,255,255,0.20)'</span>,
+  alignSelf: <span class="s">'center'</span>,
+  marginTop: <span class="v">20</span>,
+}
+<span class="k">pillDot</span>: {
+  width: <span class="v">7</span>, height: <span class="v">7</span>, borderRadius: <span class="v">3.5</span>,
+  backgroundColor: <span class="s">'#8FFFB3'</span>,
+}
+<span class="k">pillText</span>: {
+  fontSize: <span class="v">12</span>, fontWeight: <span class="s">'500'</span>,
+  color: <span class="s">'#FFFFFF'</span>,
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="fix-item">
+      <div class="fix-num">2</div>
+      <div>
+        <h3 class="fix-title">Trocar logo de texto pelo SVG real <span class="fix-pill hi">Alta prioridade</span></h3>
+        <p class="fix-desc">Hoje está renderizando como <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">&lt;Text&gt;eNor&lt;/Text&gt;</code> com letter-spacing exagerado, gerando espaçamento irregular. Importar o logo SVG oficial do design system (branco).</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code">&lt;Text style={{ letterSpacing: <span class="v">4</span> }}&gt;
+  <span class="s">"e n o r"</span>
+&lt;/Text&gt;</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code"><span class="k">import</span> LogoEnor <span class="k">from</span> <span class="s">'@assets/brand/logo-enor-white.svg'</span>;
+
+&lt;LogoEnor height={<span class="v">22</span>} /&gt;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="fix-item">
+      <div class="fix-num">3</div>
+      <div>
+        <h3 class="fix-title">Trocar engrenagem pelo path SVG correto <span class="fix-pill hi">Alta prioridade</span></h3>
+        <p class="fix-desc">A engrenagem atual é uma forma floral/ondulada, visualmente errada. Deve ser engrenagem mecânica clássica com 12 dentes trapezoidais e furo circular central (raio 13). Path exato em <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">handoff/maintenance-illustration.svg</code> (grupo <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">#gear</code>). Também remover o fundo circular sólido atrás — o halo correto é radial suave (ver spec #8).</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code">// ícone de lib (Feather/Material?)
+&lt;Icon name=<span class="s">"badge"</span> /&gt;
+// dentro de círculo branco translúcido</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code"><span class="k">import</span> Gear <span class="k">from</span> <span class="s">'@assets/gear.svg'</span>;
+
+&lt;Gear width={<span class="v">92</span>} height={<span class="v">92</span>} /&gt;
+// fill: #FFFFFF, fill-rule: evenodd
+// sem background sólido atrás</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="fix-item">
+      <div class="fix-num">4</div>
+      <div>
+        <h3 class="fix-title">Título em 1 linha <span class="fix-pill md">Média</span></h3>
+        <p class="fix-desc">"Estamos em manutenção" deve caber em uma linha. Conferir <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">fontSize</code>, garantir <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">paddingHorizontal</code> do card em <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">22</code> (não 28 ou mais) e <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">adjustsFontSizeToFit</code> como fallback.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code"><span class="k">title</span>: {
+  fontSize: <span class="v">32</span>, // ?
+  // quebra em 2 linhas
+}</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code"><span class="k">title</span>: {
+  fontSize: <span class="v">28</span>,
+  fontWeight: <span class="s">'700'</span>,
+  letterSpacing: <span class="v">-0.84</span>, // -0.03em
+  lineHeight: <span class="v">30.8</span>,
+  color: <span class="s">'#202a32'</span>,
+  textAlign: <span class="s">'center'</span>,
+}
+
+&lt;Text numberOfLines={<span class="v">1</span>} adjustsFontSizeToFit&gt;
+  <span class="s">"Estamos em manutenção"</span>
+&lt;/Text&gt;</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="fix-item">
+      <div class="fix-num">5</div>
+      <div>
+        <h3 class="fix-title">Card branco sobrepõe a banda (marginTop negativo) <span class="fix-pill hi">Alta prioridade</span></h3>
+        <p class="fix-desc">Hoje o card vem totalmente abaixo da banda, com um gap de respiro. No design, ele "entra" na banda em 52px criando efeito de camadas. Aplicar <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">marginTop: -52</code> no card.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code"><span class="k">card</span>: {
+  marginTop: <span class="v">28</span>,
+  marginHorizontal: <span class="v">16</span>,
+}</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code"><span class="k">card</span>: {
+  marginTop: <span class="v">-52</span>,        // ← overlap
+  marginHorizontal: <span class="v">16</span>,
+  padding: <span class="v">28</span>,
+  paddingHorizontal: <span class="v">22</span>,
+  backgroundColor: <span class="s">'#FFFFFF'</span>,
+  borderRadius: <span class="v">24</span>,
+  shadowColor: <span class="s">'#0C0E11'</span>,
+  shadowOffset: { width: <span class="v">0</span>, height: <span class="v">20</span> },
+  shadowOpacity: <span class="v">0.18</span>,
+  shadowRadius: <span class="v">40</span>,
+  elevation: <span class="v">12</span>,
+  zIndex: <span class="v">3</span>,
+}
+
+// Importante: a banda precisa ter
+// paddingBottom: 88 para dar espaço
+// pro card sobrepor sem esconder
+// o pill de status.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="fix-item">
+      <div class="fix-num">6</div>
+      <div>
+        <h3 class="fix-title">Texto do card centralizado <span class="fix-pill md">Média</span></h3>
+        <p class="fix-desc">Título, lead e sub devem estar centralizados. Hoje aparecem à esquerda. Também aplicar max-width nos parágrafos pra não esticar até as bordas.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code"><span class="k">title</span>: { /* sem textAlign */ }
+<span class="k">lead</span>:  { /* sem textAlign */ }
+<span class="k">sub</span>:   { /* sem textAlign */ }</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code"><span class="k">cardContent</span>: { alignItems: <span class="s">'center'</span> }
+
+<span class="k">title</span>: { textAlign: <span class="s">'center'</span> }
+<span class="k">lead</span>: {
+  textAlign: <span class="s">'center'</span>,
+  maxWidth: <span class="v">300</span>,
+  fontSize: <span class="v">15</span>, lineHeight: <span class="v">22.5</span>,
+  color: <span class="s">'#565d64'</span>,
+}
+<span class="k">sub</span>: {
+  textAlign: <span class="s">'center'</span>,
+  maxWidth: <span class="v">280</span>,
+  fontSize: <span class="v">13</span>, lineHeight: <span class="v">19.5</span>,
+  color: <span class="s">'#7e858c'</span>,
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="fix-item">
+      <div class="fix-num">7</div>
+      <div>
+        <h3 class="fix-title">FAQ card dentro do card principal <span class="fix-pill md">Média</span></h3>
+        <p class="fix-desc">Hoje o FAQ é um segundo card independente abaixo. No design, ele vive <strong>dentro</strong> do card branco principal, como filho, com <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">marginTop: 28</code> após o parágrafo <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">sub</code>. Background em <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">brand-25</code>.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code">&lt;Card&gt; ... &lt;/Card&gt;
+&lt;Card&gt; ...FAQ... &lt;/Card&gt;
+// 2 cards separados, bg branco</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code">&lt;Card&gt;
+  &lt;Title /&gt;
+  &lt;Lead /&gt;
+  &lt;Sub /&gt;
+  &lt;FaqCard style={<span class="v">styles.faq</span>} /&gt;
+&lt;/Card&gt;
+
+<span class="k">faq</span>: {
+  marginTop: <span class="v">28</span>,
+  width: <span class="s">'100%'</span>,
+  padding: <span class="v">14</span>,
+  borderRadius: <span class="v">16</span>,
+  backgroundColor: <span class="s">'#faf4ff'</span>, // brand-25
+  borderWidth: <span class="v">1</span>,
+  borderColor: <span class="s">'#f4eaff'</span>,   // brand-50
+  flexDirection: <span class="s">'row'</span>,
+  alignItems: <span class="s">'center'</span>,
+  gap: <span class="v">14</span>,
+}
+
+// Dark theme: bg n-700, border n-600</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="fix-item">
+      <div class="fix-num">8</div>
+      <div>
+        <h3 class="fix-title">Halo radial atrás da engrenagem (substitui o círculo sólido) <span class="fix-pill md">Média</span></h3>
+        <p class="fix-desc">Hoje existe um círculo branco translúcido sólido de 72px atrás da engrenagem, tipo um "badge". No design é um <strong>gradiente radial suave</strong> de 120px que pulsa com a animação — quase imperceptível parado. Em RN use <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">react-native-svg</code> com <code style="font-family:var(--mono);font-size:11px;background:var(--n-25);padding:1px 4px;border-radius:3px;">&lt;RadialGradient&gt;</code> + animação scale via Reanimated.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code"><span class="k">gearBg</span>: {
+  width: <span class="v">72</span>, height: <span class="v">72</span>,
+  borderRadius: <span class="v">36</span>,
+  backgroundColor:
+    <span class="s">'rgba(255,255,255,0.22)'</span>, // sólido
+}</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code">&lt;Svg width={<span class="v">120</span>} height={<span class="v">120</span>}&gt;
+  &lt;Defs&gt;
+    &lt;RadialGradient id=<span class="s">"halo"</span> cx=<span class="s">"50%"</span> cy=<span class="s">"50%"</span> r=<span class="s">"50%"</span>&gt;
+      &lt;Stop offset=<span class="s">"0%"</span>  stopColor=<span class="s">"#fff"</span> stopOpacity={<span class="v">0.18</span>} /&gt;
+      &lt;Stop offset=<span class="s">"70%"</span> stopColor=<span class="s">"#fff"</span> stopOpacity={<span class="v">0</span>} /&gt;
+    &lt;/RadialGradient&gt;
+  &lt;/Defs&gt;
+  &lt;Circle cx={<span class="v">60</span>} cy={<span class="v">60</span>} r={<span class="v">60</span>} fill=<span class="s">"url(#halo)"</span> /&gt;
+&lt;/Svg&gt;
+
+// Anima scale 1 → 1.12 → 1 em 3.4s
+// com useSharedValue + withRepeat.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="fix-item">
+      <div class="fix-num">9</div>
+      <div>
+        <h3 class="fix-title">Animar partículas orbitais em direções opostas <span class="fix-pill md">Média</span></h3>
+        <p class="fix-desc">No screenshot, 2 pontos brancos aparecem alinhados no topo — indica que as rotações não estão rodando (ambos no ângulo 0°). Cada partícula deve girar no seu anel respectivo, em direções opostas e velocidades distintas.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code">// 2 pontos estáticos no topo
+// rotação não aplicada</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado (Reanimated)</div>
+<pre class="code"><span class="k">const</span> spin1 = useSharedValue(<span class="v">0</span>);
+<span class="k">const</span> spin2 = useSharedValue(<span class="v">0</span>);
+
+useEffect(() => {
+  spin1.value = withRepeat(
+    withTiming(<span class="v">360</span>, { duration: <span class="v">8000</span>, easing: Easing.linear }),
+    <span class="v">-1</span>
+  );
+  spin2.value = withRepeat(
+    withTiming(<span class="v">-360</span>, { duration: <span class="v">14000</span>, easing: Easing.linear }),
+    <span class="v">-1</span>
+  );
+}, []);
+
+// orbit-1 (r=90): 8s horário
+// orbit-2 (r=130): 14s anti-horário
+// pivot de rotação no centro (180, 180)</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="fix-item">
+      <div class="fix-num">10</div>
+      <div>
+        <h3 class="fix-title">Sombra roxa abaixo da banda <span class="fix-pill lo">Baixa</span></h3>
+        <p class="fix-desc">A banda roxa deve projetar um glow roxo suave abaixo dela, visível nas laterais onde o card branco não cobre. Dá profundidade e "peso" visual à banda.</p>
+        <div class="fix-specs">
+          <div class="spec-block bad">
+            <div class="spec-label">Hoje</div>
+<pre class="code"><span class="k">band</span>: { /* sem shadow */ }</pre>
+          </div>
+          <div class="spec-block good">
+            <div class="spec-label">Esperado</div>
+<pre class="code"><span class="k">band</span>: {
+  shadowColor: <span class="s">'#5a1c99'</span>,   // brand-700
+  shadowOffset: { width: <span class="v">0</span>, height: <span class="v">12</span> },
+  shadowOpacity: <span class="v">0.4</span>,
+  shadowRadius: <span class="v">40</span>,
+  elevation: <span class="v">12</span>,
+  // ⚠️ Android: só funciona se o componente
+  // tiver backgroundColor sólido — confirmar.
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>
